@@ -1,17 +1,17 @@
-import base64
 import logging
-from pathlib import Path
 from typing import Literal
 
 import anthropic
 from pydantic import BaseModel, ValidationError
+
+import store
 
 log = logging.getLogger("fernlogic")
 client = anthropic.Anthropic(max_retries=3, timeout=20.0)
 
 MODEL = "claude-haiku-5-5"
 TESTED_FALLBACK_MODEL = "claude-haiku-4-5"
-MANUAL = base64.standard_b64encode(Path("fernlogic-manual.pdf").read_bytes()).decode()
+MANUAL_FILE_ID = store.file_id("fernlogic-manual.pdf")
 SYSTEM = "Summarize the customer report. Cite the pages of fernlogic-manual.pdf that support each point."
 
 
@@ -26,7 +26,7 @@ def summarize_report(report, show, discard):
         {
             "role": "user",
             "content": [
-                {"type": "document", "source": {"type": "base64", "media_type": "application/pdf", "data": MANUAL}},
+                {"type": "document", "source": {"type": "file", "file_id": MANUAL_FILE_ID}},
                 {"type": "text", "text": report},
             ],
         }

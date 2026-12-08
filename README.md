@@ -10,8 +10,11 @@ You need [uv](https://docs.astral.sh/uv/) and your own Anthropic API key.
 
 ```sh
 export ANTHROPIC_API_KEY=your-key
+uv run upload_manual.py fernlogic-manual.pdf
 uv run main.py u_1042 reports/report-4182.txt
 ```
+
+`upload_manual.py` uploads the manual once through the Files API and stores its file id; every summary references that id. Run it again only for a new edition of the manual: it replaces the stored id and deletes the old file.
 
 The nightly import summarizes several reports in a row and paces itself on the API's rate-limit headers:
 
