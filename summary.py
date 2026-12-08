@@ -1,12 +1,13 @@
 import base64
-import time
+import logging
 from pathlib import Path
 from typing import Literal
 
 import anthropic
 from pydantic import BaseModel
 
-client = anthropic.Anthropic()
+log = logging.getLogger("fernlogic")
+client = anthropic.Anthropic(max_retries=3, timeout=20.0)
 
 MANUAL = base64.standard_b64encode(Path("fernlogic-manual.pdf").read_bytes()).decode()
 SYSTEM = "Summarize the customer report. Cite the pages of fernlogic-manual.pdf that support each point."
@@ -28,18 +29,15 @@ def summarize_report(report, show):
             ],
         }
     ]
-    for attempt in range(3):
-        try:
-            with client.messages.stream(
-                model="claude-haiku-5-5",
-                max_tokens=1024,
-                thinking={"type": "disabled"},
-                system=SYSTEM,
-                messages=messages,
-                output_format=Summary,
-            ) as stream:
-                for text in stream.text_stream:
-                    show(text)
-                return stream.get_final_message()
-        except Exception:
-            time.sleep(1)
+    with client.messages.stream(
+        model="claude-haiku-5-5",
+        max_tokens=1024,
+        thinking={"type": "disabled"},
+        system=SYSTEM,
+        messages=messages,
+        output_format=Summary,
+    ) as stream:
+        log.info("summary request_id=%s", stream.request_id)
+        for text in stream.text_stream:
+            show(text)
+        return stream.get_final_message()
