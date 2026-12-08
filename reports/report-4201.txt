@@ -1,0 +1,12 @@
+Pulse weekly analytics report 4201
+Site: Alder Pharmacy Wholesale, Eastgate warehouse
+Week: 2026-11-30 to 2026-12-06
+
+Zone            Min     Max     Mean    Excursions  Gaps>10min  Errors
+Vaccine fridge  +2.2    +7.9    +4.8    0           0           -
+Chill store     +2.5    +7.6    +5.0    0           2           E40
+
+Hub H4: online over LTE (status light blue) since Thursday; Ethernet switch replaced Friday.
+
+Customer notes:
+Two short gaps in the chill store on Thursday. No excursions. Is the LTE fallback something we should worry about?

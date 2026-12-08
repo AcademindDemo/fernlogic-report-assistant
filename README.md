@@ -1,0 +1,34 @@
+# Fernlogic report assistant
+
+A small Python backend that summarizes a customer's weekly Pulse analytics report against Fernlogic's product manual (`fernlogic-manual.pdf`) with Claude, streaming the summary while it's written and saving it once it's finished.
+
+This is a demo for Academind's Claude Certified Developer course; the concepts are the same in any language Anthropic's SDKs serve. Fernlogic, its customers and their reports are made up.
+
+## Run it
+
+You need [uv](https://docs.astral.sh/uv/) and your own Anthropic API key.
+
+```sh
+export ANTHROPIC_API_KEY=your-key
+uv run main.py u_1042 reports/report-4182.txt
+```
+
+## The fault proxy
+
+`fault_proxy.py` passes every request to `api.anthropic.com` unchanged and fails the ones you ask it to, in order:
+
+- `529`: answers with the API's `overloaded_error`
+- `429`: answers with the API's `rate_limit_error` and `retry-after: 3`
+- `cut`: sends the real stream, then ends it with an `overloaded_error` event
+- `pass`: forwards the request
+
+Every failure the proxy makes is marked `INJECTED` in its log; everything else is the API's real answer. It saves each request and response in `proxy-log/`.
+
+```sh
+uv run fault_proxy.py 529 529 529 cut
+ANTHROPIC_BASE_URL=http://localhost:8787 uv run main.py u_1042 reports/report-4182.txt
+```
+
+## Steps
+
+Each tag is a working state of the project: `step-0-before` is the naive retry loop, and every step after it hardens one part.
