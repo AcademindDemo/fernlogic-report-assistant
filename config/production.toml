@@ -1,0 +1,6 @@
+model = "claude-sonnet-5-5"
+tested_fallback_model = "claude-haiku-5-5"
+max_tokens = 2048
+timeout = 60.0
+max_retries = 3
+prompt = "summary-v7"

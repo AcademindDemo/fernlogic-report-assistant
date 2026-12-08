@@ -5,14 +5,14 @@ import anthropic
 from pydantic import BaseModel, ValidationError
 
 import store
+from config import SYSTEM, settings
 
 log = logging.getLogger("fernlogic")
-client = anthropic.Anthropic(max_retries=3, timeout=20.0)
+client = anthropic.Anthropic(max_retries=settings["max_retries"], timeout=settings["timeout"])
 
-MODEL = "claude-haiku-5-5"
-TESTED_FALLBACK_MODEL = "claude-haiku-4-5"
+MODEL = settings["model"]
+TESTED_FALLBACK_MODEL = settings["tested_fallback_model"]
 MANUAL_FILE_ID = store.file_id("fernlogic-manual.pdf")
-SYSTEM = "Summarize the customer report. Cite the pages of fernlogic-manual.pdf that support each point."
 
 
 class Summary(BaseModel):
@@ -47,13 +47,13 @@ def summarize_report(report, show, discard):
 def stream_summary(model, messages, show):
     with client.messages.stream(
         model=model,
-        max_tokens=1024,
+        max_tokens=settings["max_tokens"],
         thinking={"type": "disabled"},
         system=SYSTEM,
         messages=messages,
         output_format=Summary,
     ) as stream:
-        log.info("summary request_id=%s model=%s", stream.request_id, model)
+        log.info("summary request_id=%s model=%s prompt=%s", stream.request_id, model, settings["prompt"])
         try:
             for text in stream.text_stream:
                 show(text)
