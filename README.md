@@ -13,6 +13,12 @@ export ANTHROPIC_API_KEY=your-key
 uv run main.py u_1042 reports/report-4182.txt
 ```
 
+The nightly import summarizes several reports in a row and paces itself on the API's rate-limit headers:
+
+```sh
+uv run batch.py reports/report-4182.txt reports/report-4190.txt reports/report-4201.txt
+```
+
 ## The fault proxy
 
 `fault_proxy.py` passes every request to `api.anthropic.com` unchanged and fails the ones you ask it to, in order:

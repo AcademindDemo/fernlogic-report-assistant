@@ -21,7 +21,7 @@ def unavailable(action, error):
 
 print(f"{path.stem}: In Progress")
 try:
-    message = summarize_report(report, show=lambda text: print(text, end="", flush=True))
+    message, _ = summarize_report(report, show=lambda text: print(text, end="", flush=True))
 except anthropic.BadRequestError as e:
     unavailable(f"fix the request ({e.api_message})", e)
 except anthropic.EnforcedSpendLimitReachedError as e:
@@ -35,5 +35,5 @@ except anthropic.APIConnectionError:
     sys.exit(f"{path.stem}: Summary unavailable")
 
 summary = message.parsed_output
-store.save_conversation(path.stem, user_id, [{"role": "user", "content": report}, {"role": "assistant", "content": summary.model_dump_json()}])
+store.save_summary(path.stem, user_id, report, summary)
 print(f"\n{path.stem}: Finished and Saved ({summary.product}, {summary.severity})\n{summary.summary}")
