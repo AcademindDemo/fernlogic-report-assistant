@@ -18,5 +18,4 @@ with path.open("rb") as manual:
 store.save_file_id(path.name, uploaded.id)
 print(f"uploaded {path.name} as {uploaded.id}")
 if old_file_id:
-    client.files.delete(old_file_id)
-    print(f"deleted the old edition {old_file_id}")
+    print(f"kept the old edition {old_file_id}: delete it with delete_manual.py once nothing references it")

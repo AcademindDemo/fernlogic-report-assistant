@@ -20,3 +20,7 @@ def save_file_id(name, file_id):
 def file_id(name):
     row = db.execute("select file_id from files where name = ?", (name,)).fetchone()
     return row[0] if row else None
+
+
+def is_referenced(file_id):
+    return db.execute("select 1 from files where file_id = ?", (file_id,)).fetchone() is not None
