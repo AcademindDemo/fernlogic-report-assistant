@@ -3,6 +3,7 @@ import sys
 from pathlib import Path
 
 import anthropic
+from pydantic import ValidationError
 
 import store
 from summary import summarize_report
@@ -19,9 +20,13 @@ def unavailable(action, error):
     sys.exit(f"{path.stem}: Summary unavailable, request {error.request_id}")
 
 
+def discard():
+    print(f"\n{path.stem}: In Progress, partial summary dropped, starting again")
+
+
 print(f"{path.stem}: In Progress")
 try:
-    message, _ = summarize_report(report, show=lambda text: print(text, end="", flush=True))
+    message, _ = summarize_report(report, show=lambda text: print(text, end="", flush=True), discard=discard)
 except anthropic.BadRequestError as e:
     unavailable(f"fix the request ({e.api_message})", e)
 except anthropic.EnforcedSpendLimitReachedError as e:
@@ -30,6 +35,10 @@ except anthropic.RateLimitError as e:
     unavailable("slow down", e)
 except (anthropic.OverloadedError, anthropic.InternalServerError) as e:
     unavailable("back off", e)
+except anthropic.APIStatusError as e:
+    unavailable("try again later", e)
+except ValidationError:
+    sys.exit(f"\n{path.stem}: Summary unavailable, it failed its check")
 except anthropic.APIConnectionError:
     log.exception("retry later: no connection to the API")
     sys.exit(f"{path.stem}: Summary unavailable")

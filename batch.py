@@ -12,7 +12,7 @@ log = logging.getLogger("fernlogic")
 
 for path in map(Path, sys.argv[1:]):
     report = path.read_text()
-    message, headers = summarize_report(report, show=lambda text: None)
+    message, headers = summarize_report(report, show=lambda text: None, discard=lambda: None)
     store.save_summary(path.stem, "nightly-import", report, message.parsed_output)
     remaining = int(headers["anthropic-ratelimit-input-tokens-remaining"])
     reset = headers["anthropic-ratelimit-input-tokens-reset"]
